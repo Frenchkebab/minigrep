@@ -1,6 +1,8 @@
 use std::env; // enables using args() function
 use std::fs; // enables using read_to_string() function
 use std::process; // enables using exit() function
+use std::error::Error;
+
 
 fn main() {
     // Reads command line arguments into a vector
@@ -14,10 +16,19 @@ fn main() {
     println!("Searching for {}", config.query);
     println!("In file {}", config.file_path);
 
-    let contents = fs::read_to_string(config.file_path) // reads the file into a string
-        .expect("Should have been able to read the file"); // if the file is not found, panic with the message
+    // No need to use unwrap_or_else here because Ok just returns `()`
+    if let Err(e) = run(config) {
+        println!("Application error: {e}");
+        process::exit(1);
+    }
+}
+
+fn run(config: Config) -> Result<(), Box<dyn Error>> {
+    let contents = fs::read_to_string(config.file_path)?;
 
     println!("With text:\n{contents}");
+
+    Ok(())
 }
 
 struct Config {
